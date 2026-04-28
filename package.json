@@ -1,0 +1,15 @@
+{
+  "name": "u-planner",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspaces --if-present",
+    "migrate": "npm run migrate --workspace=backend"
+  }
+}
