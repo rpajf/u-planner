@@ -1,5 +1,16 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 
 export const Route = createRootRoute({
-  component: () => <Outlet />,
+  component: RootLayout,
 })
+
+function RootLayout() {
+  return (
+    <div
+      id="root-inner"
+      className="min-h-screen w-full bg-[var(--background)]"
+    >
+      <Outlet />
+    </div>
+  )
+}

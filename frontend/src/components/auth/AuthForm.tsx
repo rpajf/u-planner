@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { IconLoader2 } from '@tabler/icons-react'
+import { IconLoader2, IconCalendarWeek, IconBooks, IconBell } from '@tabler/icons-react'
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -139,7 +139,7 @@ function SignupForm() {
         )}
       </div>
 
-      <Button variant="ghost" type="submit" className="w-full" disabled={isLoading} size="lg">
+      <Button type="submit" className="w-full" disabled={isLoading} size="lg">
         {isLoading && <IconLoader2 className="animate-spin" />}
         Create account
       </Button>
@@ -149,13 +149,30 @@ function SignupForm() {
 
 export function AuthForm() {
   return (
-    <Card className="w-full max-w-sm shadow-lg">
+    <Card className="w-full max-w-md shadow-lg">
       <CardHeader className="pb-2">
         <CardTitle className="text-2xl font-semibold tracking-tight">u-planner</CardTitle>
-        <CardDescription>Plan your week, store your thoughts.</CardDescription>
+        <CardDescription>
+          Weekly planning, connected notes, and reminders in one workspace.
+        </CardDescription>
       </CardHeader>
 
       <CardContent>
+        <div className="mb-5 grid grid-cols-1 gap-2 text-xs text-[var(--muted-foreground)] sm:grid-cols-3">
+          <div className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5">
+            <IconCalendarWeek size={14} stroke={1.8} />
+            Weekly plans
+          </div>
+          <div className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5">
+            <IconBooks size={14} stroke={1.8} />
+            Linked notes
+          </div>
+          <div className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5">
+            <IconBell size={14} stroke={1.8} />
+            Smart reminders
+          </div>
+        </div>
+
         <Tabs defaultValue="login">
           <TabsList className="w-full mb-6">
             <TabsTrigger value="login" className="flex-1">Sign in</TabsTrigger>
@@ -174,7 +191,7 @@ export function AuthForm() {
 
       <CardFooter className="justify-center pt-0">
         <p className="text-xs text-muted-foreground">
-          By continuing you agree to our terms of service.
+          By continuing, you agree to the terms and privacy policy.
         </p>
       </CardFooter>
     </Card>
