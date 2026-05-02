@@ -49,7 +49,7 @@ async function migrate() {
     console.log(`✓ ${file}`);
   }
 
-//   await sql.end();
+  await sql.end();
 }
 
 migrate().catch((err) => {

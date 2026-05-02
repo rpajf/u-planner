@@ -1,34 +1,47 @@
 import type { Sql } from 'postgres'
-import type { TaskRepository } from '../../../core/repositories/task.repository'
-import type { Task, CreateTaskInput } from '../../../core/types/task'
+import type { UserRepository } from '@core/repositories/user.repository'
+import type { User, CreateUserInput, UpdateUserInput } from '@core/types/user'
 
-export class PostgresUserRepo implements TaskRepository {
+export class PostgresUserRepository implements UserRepository {
   constructor(private readonly sql: Sql) {}
 
-  async findAll(): Promise<Task[]> {
-    return this.sql<Task[]>`SELECT * FROM tasks ORDER BY created_at DESC`
+  async findAll(): Promise<User[]> {
+    return this.sql<User[]>`SELECT * FROM users ORDER BY created_at DESC`
   }
 
-  async findById(id: number): Promise<Task | null> {
-    const rows = await this.sql<Task[]>`SELECT * FROM tasks WHERE id = ${id}`
+  async findById(id: string): Promise<User | null> {
+    const rows = await this.sql<User[]>`SELECT * FROM users WHERE id = ${id}`
     return rows[0] ?? null
   }
 
-  async create(input: CreateTaskInput): Promise<Task> {
-    const rows = await this.sql<Task[]>`
-      INSERT INTO users (title) VALUES (${input.title}) RETURNING *
+  async findByEmail(email: string): Promise<User | null> {
+    const rows = await this.sql<User[]>`SELECT * FROM users WHERE email = ${email}`
+    return rows[0] ?? null
+  }
+
+  async create(input: CreateUserInput): Promise<User> {
+    const rows = await this.sql<User[]>`
+      INSERT INTO users (name, email, password, country)
+      VALUES (${input.name}, ${input.email}, ${input.password}, ${input.country})
+      RETURNING *
     `
     return rows[0]
   }
 
-  async markDone(id: number): Promise<Task | null> {
-    const rows = await this.sql<Task[]>`
-      UPDATE tasks SET done = true WHERE id = ${id} RETURNING *
+  async update(id: string, input: UpdateUserInput): Promise<User | null> {
+    const rows = await this.sql<User[]>`
+      UPDATE users
+      SET
+        name       = COALESCE(${input.name ?? null}, name),
+        country    = COALESCE(${input.country ?? null}, country),
+        updated_at = NOW()
+      WHERE id = ${id}
+      RETURNING *
     `
     return rows[0] ?? null
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     await this.sql`DELETE FROM users WHERE id = ${id}`
   }
 }

@@ -1,6 +1,5 @@
 import { Router } from 'express'
-import type { TaskService } from '../../../../core/services/task.service'
-
+import type { TaskService } from '@core/services/task.service'
 export function taskRouter(service: TaskService) {
   const router = Router()
 

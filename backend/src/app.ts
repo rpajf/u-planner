@@ -1,18 +1,17 @@
-import { TaskService } from './core/services/task.service'
-import { createExpressServer } from './adapters/http/express/server'
+import { TaskService } from '@core/services/task.service'
+import { UserService } from '@core/services/user.service'
+import { PostgresTaskRepository } from '@adapters/db/postgres/task.repository'
+import { PostgresUserRepository } from '@adapters/db/postgres/user.repository'
+import { createExpressServer } from '@adapters/http/express/server'
+import sql from './db'
 
-// DB adapter — swap this line to change the database layer
-import { InMemoryTaskRepository } from './adapters/db/in-memory/task.repository'
-// import { PostgresTaskRepository } from './adapters/db/postgres/task.repository'
-// import sql from './db'
-
-const taskRepository = new InMemoryTaskRepository()
-// const taskRepository = new PostgresTaskRepository(sql)
+const taskRepository = new PostgresTaskRepository(sql)
+const userRepository = new PostgresUserRepository(sql)
 
 const taskService = new TaskService(taskRepository)
+const userService = new UserService(userRepository)
 
-// HTTP adapter — swap this line to change the framework
-const app = createExpressServer(taskService)
+const app = createExpressServer(taskService, userService)
 
 const PORT = process.env.PORT ?? 3001
 app.listen(PORT, () => console.log(`Running on http://localhost:${PORT}`))
