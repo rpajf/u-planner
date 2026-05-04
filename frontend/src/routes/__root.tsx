@@ -1,16 +1,7 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { NotFound } from '@/components/NotFound'
 
-export const Route = createRootRoute({
-  component: RootLayout,
+export const RootRoute = createRootRoute({
+  component: () => <Outlet />,
+  notFoundComponent: () => <NotFound />,
 })
-
-function RootLayout() {
-  return (
-    <div
-      id="root-inner"
-      className="min-h-screen w-full bg-[var(--background)]"
-    >
-      <Outlet />
-    </div>
-  )
-}

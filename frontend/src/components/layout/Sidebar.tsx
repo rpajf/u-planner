@@ -3,6 +3,7 @@ import { Separator } from '@/components/ui/separator'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   IconCalendarWeek,
+  IconCalendar,
   IconBooks,
   IconBell,
   IconSettings,
@@ -20,8 +21,13 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   {
     label: 'Dashboard',
-    href: '/dashboard',
+    href: '/',
     icon: IconLayoutDashboard,
+  },
+  {
+    label: 'Calendar',
+    href: '/calendar',
+    icon: IconCalendar,
   },
   {
     label: 'Weekly Planning',
@@ -29,8 +35,8 @@ const NAV_ITEMS: NavItem[] = [
     icon: IconCalendarWeek,
   },
   {
-    label: 'Knowledge Store',
-    href: '/knowledge',
+    label: 'UNotebook',
+    href: '/notebook',
     icon: IconBooks,
   },
   {
@@ -90,11 +96,11 @@ export function Sidebar() {
     <aside className="flex h-full w-56 flex-col border-r border-[var(--sidebar-border)] bg-[var(--sidebar)] p-3">
       {/* Logo mark */}
       <a
-        href="/dashboard"
+        href="/"
         onClick={(e) => {
           e.preventDefault()
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          navigate({ to: '/dashboard' as any })
+          navigate({ to: '/' as any })
         }}
         className="mb-5 flex h-10 items-center gap-2 rounded-xl bg-[var(--sidebar-primary)] px-3 text-sm font-semibold text-[var(--sidebar-primary-foreground)] transition-opacity hover:opacity-90"
         aria-label="u-planner home"

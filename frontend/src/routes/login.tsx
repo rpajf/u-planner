@@ -1,11 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createRoute } from '@tanstack/react-router'
 import { AuthForm } from '@/components/auth/AuthForm'
+import { RootRoute } from './__root'
 
-export const Route = createFileRoute('/login')({
-  component: LoginPage,
-})
-
-function LoginPage() {
+const LoginPage = () => {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
       <div
@@ -18,3 +15,10 @@ function LoginPage() {
     </div>
   )
 }
+
+export const loginRoute = createRoute({
+  getParentRoute: () => RootRoute,
+  path: '/login',
+  component: LoginPage,
+})
+
