@@ -120,6 +120,18 @@ function getPageMeta(pathname: string) {
     return { title: 'Knowledge Store', subtitle: `${dateLabel} · Keep and link ideas` }
   }
 
+  if (pathname.startsWith('/calendar')) {
+    return { title: 'Calendar', subtitle: `${dateLabel} · Schedule and deadlines` }
+  }
+
+  if (pathname.startsWith('/tasks/new')) {
+    return { title: 'New Task', subtitle: `${dateLabel} · Capture the next action` }
+  }
+
+  if (pathname.startsWith('/notebook')) {
+    return { title: 'UNotebook', subtitle: `${dateLabel} · Notes connected to plans` }
+  }
+
   if (pathname.startsWith('/planning')) {
     return { title: 'Weekly Planning', subtitle: `${dateLabel} · Shape the week` }
   }

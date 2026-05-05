@@ -119,6 +119,7 @@ export function Sidebar() {
 
       <button
         type="button"
+        onClick={() => navigate({ to: '/tasks/new' })}
         className="mb-4 flex h-9 items-center gap-2 rounded-lg border border-[var(--sidebar-border)] bg-[var(--background)] px-2 text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--sidebar-accent)]"
       >
         <IconPlus size={16} stroke={1.75} />

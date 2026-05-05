@@ -23,7 +23,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
           {/* Scrollable main content */}
           <main
-            className="flex-1 overflow-y-auto px-6 py-6"
+            className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8 xl:px-10 2xl:px-12"
             id="main-content"
             role="main"
           >

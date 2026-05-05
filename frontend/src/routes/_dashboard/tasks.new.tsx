@@ -1,19 +1,16 @@
 import { createRoute } from '@tanstack/react-router'
 import { dashboardRoute } from '../_dashboard'
 import { TaskForm } from '@/components/TaskForm'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
 const NewTaskPage = () => {
   return (
-    <section className="mx-auto max-w-2xl space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground leading-tight">
-          New Task
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Add a new task to your planner.
-        </p>
-      </div>
+    <section className="w-full max-w-3xl space-y-4">
+      <PageHeader
+        title="New Task"
+        description="Add a new task to your planner."
+      />
       <Card>
         <CardHeader className="border-b">
           <CardTitle className="text-sm">Task details</CardTitle>

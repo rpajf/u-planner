@@ -7,7 +7,7 @@ const LoginPage = () => {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-50 [background:radial-gradient(circle_at_15%_20%,var(--accent)_0%,transparent_30%),radial-gradient(circle_at_85%_80%,var(--secondary)_0%,transparent_35%)]"
+        className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [background-size:48px_48px]"
       />
       <div className="relative z-10 w-full max-w-md">
         <AuthForm />
@@ -21,4 +21,3 @@ export const loginRoute = createRoute({
   path: '/login',
   component: LoginPage,
 })
-

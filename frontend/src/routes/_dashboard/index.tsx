@@ -19,26 +19,23 @@ import {
   CardAction,
 } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { cn } from '@/lib/utils'
 
 const DashboardPage = () => {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="w-full max-w-6xl space-y-6">
       <section aria-labelledby="welcome-heading">
-        <h1
+        <PageHeader
           id="welcome-heading"
-          className="text-2xl font-semibold text-[var(--foreground)] leading-tight"
-        >
-          Good morning, Raphael.
-        </h1>
-        <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-          Here is your planner pulse and knowledge momentum.
-        </p>
+          title="Good morning, Raphael."
+          description="Here is your planner pulse and knowledge momentum."
+        />
       </section>
 
       <section aria-labelledby="summary-heading">
         <h2 id="summary-heading" className="sr-only">Summary</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {SUMMARY_CARDS.map((card) => (
             <SummaryCard key={card.title} {...card} />
           ))}
@@ -195,7 +192,7 @@ const SummaryCard = ({
           </div>
           <div className="min-w-0">
             <CardTitle className="text-sm">{title}</CardTitle>
-            <CardDescription className="text-xs truncate">
+            <CardDescription className="text-xs leading-snug">
               {description}
             </CardDescription>
           </div>
@@ -294,4 +291,3 @@ const QUICK_ITEMS: QuickItem[] = [
     done: true,
   },
 ]
-

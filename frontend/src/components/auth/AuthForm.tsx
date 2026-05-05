@@ -149,7 +149,7 @@ function SignupForm() {
 
 export function AuthForm() {
   return (
-    <Card className="w-full max-w-md shadow-lg">
+    <Card className="w-full max-w-md border-border/80 shadow-lg shadow-foreground/5">
       <CardHeader className="pb-2">
         <CardTitle className="text-2xl font-semibold tracking-tight">u-planner</CardTitle>
         <CardDescription>
@@ -159,15 +159,15 @@ export function AuthForm() {
 
       <CardContent>
         <div className="mb-5 grid grid-cols-1 gap-2 text-xs text-[var(--muted-foreground)] sm:grid-cols-3">
-          <div className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5">
+          <div className="flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5 text-center">
             <IconCalendarWeek size={14} stroke={1.8} />
             Weekly plans
           </div>
-          <div className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5">
+          <div className="flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5 text-center">
             <IconBooks size={14} stroke={1.8} />
             Linked notes
           </div>
-          <div className="flex items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5">
+          <div className="flex min-h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1.5 text-center">
             <IconBell size={14} stroke={1.8} />
             Smart reminders
           </div>
