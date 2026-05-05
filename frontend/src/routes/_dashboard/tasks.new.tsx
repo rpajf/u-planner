@@ -17,7 +17,8 @@ const NewTaskPage = () => {
           <CardDescription>Fill in the fields below to create your task.</CardDescription>
         </CardHeader>
         <CardContent className="pt-4">
-          <TaskForm />
+          {/* TODO: replace with userId from auth context */}
+          <TaskForm userId="placeholder-user-id" />
         </CardContent>
       </Card>
     </section>

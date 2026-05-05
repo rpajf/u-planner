@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { IconDeviceFloppy, IconLoader2 } from "@tabler/icons-react"
 import {
   Form,
   FormField,
@@ -17,7 +18,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui"
-import { IconDeviceFloppy } from "@tabler/icons-react"
+import { useCreateTask } from "@/hooks/useCreateTask"
 
 const taskSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -30,7 +31,14 @@ const taskSchema = z.object({
 
 type TaskFormValues = z.infer<typeof taskSchema>
 
-export const TaskForm = () => {
+interface TaskFormProps {
+  userId: string
+  onSuccess?: () => void
+}
+
+export const TaskForm = ({ userId, onSuccess }: TaskFormProps) => {
+  const { createTask, isLoading, error } = useCreateTask()
+
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskSchema),
     defaultValues: {
@@ -44,7 +52,13 @@ export const TaskForm = () => {
   })
 
   const onSubmit = async (data: TaskFormValues) => {
-    console.log(data)
+    try {
+      await createTask({ ...data, userId })
+      form.reset()
+      onSuccess?.()
+    } catch {
+      // error is handled by the hook
+    }
   }
 
   return (
@@ -162,8 +176,15 @@ export const TaskForm = () => {
           />
         </div>
 
-        <Button type="submit" className="self-end">
-          <IconDeviceFloppy size={16} stroke={1.75} />
+        {error && (
+          <p className="text-sm text-destructive">{error}</p>
+        )}
+
+        <Button type="submit" className="self-end" disabled={isLoading}>
+          {isLoading
+            ? <IconLoader2 size={16} stroke={1.75} className="animate-spin" />
+            : <IconDeviceFloppy size={16} stroke={1.75} />
+          }
           Save task
         </Button>
       </form>
