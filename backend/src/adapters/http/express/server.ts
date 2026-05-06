@@ -27,13 +27,13 @@ export function createExpressServer(taskService: TaskService, userService: UserS
 }
 
 function getAllowedOrigins() {
-  const envOrigins = process.env.CORS_ORIGIN ?? process.env.FRONTEND_URL
+  const envOrigins = process.env.CORS_ORIGIN
 
   if (envOrigins) {
     return envOrigins.split(',').map((origin) => origin.trim())
   }
 
-  return ['http://localhost:5173', 'http://127.0.0.1:5173']
+  return []
 }
 
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
