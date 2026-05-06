@@ -14,5 +14,5 @@ export type Task = {
   updatedAt: Date
 }
 
-export type CreateTaskInput = Pick<Task, 'title' | 'description' | 'priority' | 'dueDate' | 'estimatedDate' | 'userId'>
+export type CreateTaskInput = Pick<Task, 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'estimatedDate' | 'userId'>
 export type UpdateTaskInput = Partial<Pick<Task, 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'estimatedDate'>>

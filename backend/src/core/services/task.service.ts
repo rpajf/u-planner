@@ -1,6 +1,9 @@
 import type { TaskRepository } from '../repositories/task.repository'
 import type { CreateTaskInput } from '../types/task'
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
 // Pure business logic. No Express, no postgres — just the rules.
 export class TaskService {
   constructor(private readonly db: TaskRepository) {}
@@ -9,20 +12,23 @@ export class TaskService {
     return this.db.findAll()
   }
 
-  getById(id: number) {
+  getById(id: string) {
     return this.db.findById(id)
   }
 
   create(input: CreateTaskInput) {
     if (!input.title.trim()) throw new Error('Title cannot be empty')
+    if (!UUID_PATTERN.test(input.userId)) {
+      throw new Error('A valid user is required to create a task')
+    }
     return this.db.create(input)
   }
 
-  complete(id: number) {
+  complete(id: string) {
     return this.db.markDone(id)
   }
 
-  delete(id: number) {
+  delete(id: string) {
     return this.db.delete(id)
   }
 }

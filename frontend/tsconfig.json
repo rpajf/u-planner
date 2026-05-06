@@ -2,9 +2,9 @@
   "compilerOptions": {
     "paths": {
         "@/*": ["./src/*"]  
-    }
+    },
+    "composite": true
   },
-  "include": ["src"],
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

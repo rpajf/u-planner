@@ -9,7 +9,7 @@ export function taskRouter(service: TaskService) {
   })
 
   router.get('/:id', async (req, res) => {
-    const task = await service.getById(Number(req.params.id))
+    const task = await service.getById(req.params.id)
     if (!task) return res.status(404).json({ error: 'Not found' })
     res.json(task)
   })
@@ -20,13 +20,13 @@ export function taskRouter(service: TaskService) {
   })
 
   router.patch('/:id/done', async (req, res) => {
-    const task = await service.complete(Number(req.params.id))
+    const task = await service.complete(req.params.id)
     if (!task) return res.status(404).json({ error: 'Not found' })
     res.json(task)
   })
 
   router.delete('/:id', async (req, res) => {
-    await service.delete(Number(req.params.id))
+    await service.delete(req.params.id)
     res.status(204).send()
   })
 
