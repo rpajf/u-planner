@@ -1,5 +1,5 @@
-import type { TaskRepository } from '../../../core/repositories/task.repository'
-import type { Task, CreateTaskInput } from '../../../core/types/task'
+import type { TaskRepository } from '@core/repositories/task.repository'
+import type { Task, CreateTaskInput } from '@core/types/task'
 
 // Useful for development and tests — no database needed.
 export class InMemoryTaskRepository implements TaskRepository {

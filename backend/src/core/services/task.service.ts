@@ -21,6 +21,7 @@ export class TaskService {
     if (!UUID_PATTERN.test(input.userId)) {
       throw new Error('A valid user is required to create a task')
     }
+    console.log('adsdds')
     return this.db.create(input)
   }
 

@@ -7,6 +7,7 @@ export function userRouter(service: UserService) {
 
   router.post("/", async (req, res) => {
     const user = await service.create(req.body);
+    console.log("created");
     res.status(201).json(user);
   });
 
