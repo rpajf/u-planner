@@ -22,12 +22,17 @@ import {
 import { useRequest } from "@/hooks/useRequest"
 import { tasksService } from "@/services/tasks"
 import { type Task } from "@/api/tasks"
+import { toast } from "sonner"
 
 const taskSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().nullable().optional(),
   priority: z.enum(["low", "medium", "high"]),
   status: z.enum(["new", "pending", "done"]),
+  startDate: z.string().nullable().optional().refine(
+    (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
+    { message: "Start date cannot be in the past" }
+  ),
   dueDate: z.string().nullable().optional().refine(
     (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
     { message: "Due date cannot be in the past" }
@@ -62,6 +67,7 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
       description: task?.description ?? null,
       priority: task?.priority ?? "medium",
       status: task?.status ?? "new",
+      startDate: task?.startDate ?? null,
       dueDate: task?.dueDate ?? null,
       estimatedDate: task?.estimatedDate ?? null,
     },
@@ -73,6 +79,7 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
         await updateTask(task.id, data)
       } else {
         await createTask({ ...data, userId })
+        toast.success('New task created')
         form.reset()
       }
       onSuccess?.()
@@ -164,7 +171,22 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormField
+            control={form.control}
+            name="startDate"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Start Date</FormLabel>
+                <FormControl>
+                  <Input type="date" {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormDescription>When work begins</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <FormField
             control={form.control}
             name="dueDate"

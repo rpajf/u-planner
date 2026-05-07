@@ -9,8 +9,10 @@ export interface Task {
   description?: string | null
   priority: TaskPriority
   status: TaskStatus
+  startDate?: string | null
   dueDate?: string | null
   estimatedDate?: string | null
+  parentTaskId?: string | null
   userId: string
   createdAt: string
   updatedAt: string
@@ -21,8 +23,10 @@ export interface CreateTaskPayload {
   description?: string | null
   priority: TaskPriority
   status: TaskStatus
+  startDate?: string | null
   dueDate?: string | null
   estimatedDate?: string | null
+  parentTaskId?: string | null
   userId: string
 }
 
@@ -31,6 +35,7 @@ export interface UpdateTaskPayload {
   description?: string | null
   priority?: TaskPriority
   status?: TaskStatus
+  startDate?: string | null
   dueDate?: string | null
   estimatedDate?: string | null
 }

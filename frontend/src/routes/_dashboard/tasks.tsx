@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Loader } from '@/components/ui'
+import { NewTaskDialog } from '@/components/TaskForm'
 import { cn } from '@/lib/utils'
 import {
   IconCalendarDue,
@@ -14,6 +15,7 @@ import {
   IconCircleCheck,
   IconClock,
   IconPencil,
+  IconPlus,
 } from '@tabler/icons-react'
 
 const priorityConfig: Record<TaskPriority, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
@@ -82,7 +84,21 @@ const TasksPage = () => {
 
   return (
     <div className="w-full max-w-6xl space-y-6">
-      <PageHeader title="Tasks" description="All your tasks in one place." />
+      <PageHeader
+        title="Tasks"
+        description="All your tasks in one place."
+        actions={
+          <NewTaskDialog
+            userId="4af818a9-05c2-444f-9855-e7532c94e3fc"
+            trigger={
+              <Button>
+                <IconPlus size={15} stroke={1.75} />
+                New task
+              </Button>
+            }
+          />
+        }
+      />
 
       {isLoading && (
         <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">

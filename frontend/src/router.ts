@@ -5,13 +5,13 @@ import { dashboardRoute } from './routes/_dashboard'
 
 import { IndexRoute } from './routes/_dashboard/index'
 import { CalendarRoute } from './routes/_dashboard/calendar'
-import { NewTaskRoute } from './routes/_dashboard/tasks.new'
+// import { NewTaskRoute } from './routes/_dashboard/tasks.new'
 import { TasksRoute } from './routes/_dashboard/tasks'
 import { EditTaskRoute } from './routes/_dashboard/tasks.edit'
 import { loginRoute } from './routes/login'
 
 const routeTree = RootRoute.addChildren([
-  dashboardRoute.addChildren([IndexRoute, CalendarRoute, NewTaskRoute, TasksRoute, EditTaskRoute]),
+  dashboardRoute.addChildren([IndexRoute, CalendarRoute, TasksRoute, EditTaskRoute]),
   loginRoute,
 ])
 

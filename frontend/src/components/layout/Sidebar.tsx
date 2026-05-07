@@ -13,6 +13,7 @@ import {
   IconCheckbox,
 } from '@tabler/icons-react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { NewTaskDialog } from '@/components/TaskForm'
 
 interface NavItem {
   label: string
@@ -36,11 +37,11 @@ const NAV_ITEMS: NavItem[] = [
     href: '/tasks',
     icon: IconCheckbox,
   },
-  {
-    label: 'New Task',
-    href: '/tasks/new',
-    icon: IconCirclePlus,
-  },
+  // {
+  //   label: 'New Task',
+  //   href: '/tasks/new',
+  //   icon: IconCirclePlus,
+  // },
   {
     label: 'Weekly Planning',
     href: '/planning',
@@ -123,14 +124,18 @@ export function Sidebar() {
         <span>u-planner</span>
       </a>
 
-      <button
-        type="button"
-        onClick={() => navigate({ to: '/tasks/new' })}
-        className="mb-4 flex h-9 items-center gap-2 rounded-lg border border-[var(--sidebar-border)] bg-[var(--background)] px-2 text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--sidebar-accent)]"
-      >
-        <IconPlus size={16} stroke={1.75} />
-        <span>Quick capture</span>
-      </button>
+      <NewTaskDialog
+        userId="4af818a9-05c2-444f-9855-e7532c94e3fc"
+        trigger={
+          <button
+            type="button"
+            className="mb-4 flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--sidebar-border)] bg-[var(--background)] px-2 text-sm text-[var(--foreground)] transition-colors hover:bg-[var(--sidebar-accent)]"
+          >
+            <IconPlus size={16} stroke={1.75} />
+            <span>Quick capture</span>
+          </button>
+        }
+      />
 
       <Separator className="mb-4 bg-[var(--sidebar-border)]" />
 
