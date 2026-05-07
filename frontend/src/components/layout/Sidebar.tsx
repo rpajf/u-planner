@@ -10,6 +10,7 @@ import {
   IconLayoutDashboard,
   IconPlus,
   IconCirclePlus,
+  IconCheckbox,
 } from '@tabler/icons-react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 
@@ -29,6 +30,11 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Calendar',
     href: '/calendar',
     icon: IconCalendar,
+  },
+  {
+    label: 'Tasks',
+    href: '/tasks',
+    icon: IconCheckbox,
   },
   {
     label: 'New Task',

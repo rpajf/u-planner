@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { IconDeviceFloppy, IconLoader2 } from "@tabler/icons-react"
+import { IconDeviceFloppy } from "@tabler/icons-react"
 import {
   Form,
   FormField,
@@ -17,16 +17,24 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
+  Loader,
 } from "@/components/ui"
-import { useCreateTask } from "@/hooks/useCreateTask"
+import { useRequest } from "@/hooks/useRequest"
+import { tasksService } from "@/services/tasks"
 
 const taskSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().nullable().optional(),
   priority: z.enum(["low", "medium", "high"]),
   status: z.enum(["new", "pending", "done"]),
-  dueDate: z.string().nullable().optional(),
-  estimatedDate: z.string().nullable().optional(),
+  dueDate: z.string().nullable().optional().refine(
+    (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
+    { message: "Due date cannot be in the past" }
+  ),
+  estimatedDate: z.string().nullable().optional().refine(
+    (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
+    { message: "Estimated date cannot be in the past" }
+  ),
 })
 
 type TaskFormValues = z.infer<typeof taskSchema>
@@ -37,7 +45,9 @@ interface TaskFormProps {
 }
 
 export const TaskForm = ({ userId, onSuccess }: TaskFormProps) => {
-  const { createTask, isLoading, error } = useCreateTask()
+  const [createTask, { loading: isLoading, error }] = useRequest(
+    tasksService.createTask
+  )
 
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskSchema),
@@ -177,12 +187,12 @@ export const TaskForm = ({ userId, onSuccess }: TaskFormProps) => {
         </div>
 
         {error && (
-          <p className="text-sm text-destructive">{error}</p>
+          <p className="text-sm text-destructive">{error.message}</p>
         )}
 
         <Button type="submit" className="self-end" disabled={isLoading}>
           {isLoading
-            ? <IconLoader2 size={16} stroke={1.75} className="animate-spin" />
+            ? <Loader />
             : <IconDeviceFloppy size={16} stroke={1.75} />
           }
           Save task

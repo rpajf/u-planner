@@ -18,7 +18,7 @@ const NewTaskPage = () => {
         </CardHeader>
         <CardContent className="pt-4">
           {/* TODO: replace with userId from auth context */}
-          <TaskForm userId="placeholder-user-id" />
+          <TaskForm userId="4af818a9-05c2-444f-9855-e7532c94e3fc" />
         </CardContent>
       </Card>
     </section>

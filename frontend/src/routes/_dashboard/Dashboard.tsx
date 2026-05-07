@@ -10,6 +10,7 @@ import {
   IconNotebook,
   IconArrowRight,
 } from '@tabler/icons-react'
+import {tasksService} from '@/services/tasks'
 import {
   Card,
   CardContent,
@@ -21,8 +22,13 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { cn } from '@/lib/utils'
+import { useEffect } from 'react'
 
 const DashboardPage = () => {
+  // const {} = tasksService()
+  useEffect(() => {
+    tasksService.getAllTasks()
+  },[])
   return (
     <div className="w-full max-w-6xl space-y-6">
       <section aria-labelledby="welcome-heading">
