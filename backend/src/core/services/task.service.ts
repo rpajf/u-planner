@@ -1,5 +1,5 @@
 import type { TaskRepository } from '../repositories/task.repository'
-import type { CreateTaskInput } from '../types/task'
+import type { CreateTaskInput, UpdateTaskInput } from '../types/task'
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -23,6 +23,10 @@ export class TaskService {
     }
     console.log('adsdds')
     return this.db.create(input)
+  }
+
+  update(id: string, input: UpdateTaskInput) {
+    return this.db.update(id, input)
   }
 
   complete(id: string) {

@@ -6,13 +6,17 @@ export type Task = {
   title: string
   description: string | null
   priority: TaskPriority
+  parentTaskId: string | null
   status: TaskStatus
   dueDate: Date | null
+  startDate: Date | null
   estimatedDate: Date | null
   userId: string
   createdAt: Date
   updatedAt: Date
 }
 
-export type CreateTaskInput = Pick<Task, 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'estimatedDate' | 'userId'>
-export type UpdateTaskInput = Partial<Pick<Task, 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'estimatedDate'>>
+export type CreateTaskInput = Pick<Task, 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'estimatedDate' | 'userId' | 'startDate'> & {
+  parentTaskId?: string | null
+}
+export type UpdateTaskInput = Partial<Pick<Task, 'title' | 'description' | 'priority' | 'status' | 'dueDate' | 'estimatedDate' | 'startDate'>>

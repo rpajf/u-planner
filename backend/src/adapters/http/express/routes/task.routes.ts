@@ -19,6 +19,12 @@ export function taskRouter(service: TaskService) {
     res.status(201).json(task)
   })
 
+  router.put('/:id', async (req, res) => {
+    const task = await service.update(req.params.id, req.body)
+    if (!task) return res.status(404).json({ error: 'Not found' })
+    res.json(task)
+  })
+
   router.patch('/:id/done', async (req, res) => {
     const task = await service.complete(req.params.id)
     if (!task) return res.status(404).json({ error: 'Not found' })

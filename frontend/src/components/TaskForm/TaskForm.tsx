@@ -21,6 +21,7 @@ import {
 } from "@/components/ui"
 import { useRequest } from "@/hooks/useRequest"
 import { tasksService } from "@/services/tasks"
+import { type Task } from "@/api/tasks"
 
 const taskSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -41,30 +42,39 @@ type TaskFormValues = z.infer<typeof taskSchema>
 
 interface TaskFormProps {
   userId: string
+  task?: Task
   onSuccess?: () => void
 }
 
-export const TaskForm = ({ userId, onSuccess }: TaskFormProps) => {
-  const [createTask, { loading: isLoading, error }] = useRequest(
-    tasksService.createTask
-  )
+export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
+  const isEditing = !!task
+
+  const [createTask, { loading: createLoading, error: createError }] = useRequest(tasksService.createTask)
+  const [updateTask, { loading: updateLoading, error: updateError }] = useRequest(tasksService.updateTask)
+
+  const isLoading = createLoading || updateLoading
+  const error = createError || updateError
 
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskSchema),
     defaultValues: {
-      title: "",
-      description: null,
-      priority: "medium",
-      status: "new",
-      dueDate: null,
-      estimatedDate: null,
+      title: task?.title ?? "",
+      description: task?.description ?? null,
+      priority: task?.priority ?? "medium",
+      status: task?.status ?? "new",
+      dueDate: task?.dueDate ?? null,
+      estimatedDate: task?.estimatedDate ?? null,
     },
   })
 
   const onSubmit = async (data: TaskFormValues) => {
     try {
-      await createTask({ ...data, userId })
-      form.reset()
+      if (isEditing) {
+        await updateTask(task.id, data)
+      } else {
+        await createTask({ ...data, userId })
+        form.reset()
+      }
       onSuccess?.()
     } catch {
       // error is handled by the hook
@@ -195,7 +205,7 @@ export const TaskForm = ({ userId, onSuccess }: TaskFormProps) => {
             ? <Loader />
             : <IconDeviceFloppy size={16} stroke={1.75} />
           }
-          Save task
+          {isEditing ? 'Save changes' : 'Save task'}
         </Button>
       </form>
     </Form>

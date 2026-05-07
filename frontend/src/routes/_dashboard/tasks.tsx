@@ -1,10 +1,11 @@
-import { createRoute } from '@tanstack/react-router'
+import { createRoute, useNavigate } from '@tanstack/react-router'
 import { dashboardRoute } from '../_dashboard'
 import { useTasks } from '@/hooks/useTasks'
 import { type Task, type TaskPriority, type TaskStatus } from '@/api/tasks'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Loader } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import {
@@ -12,6 +13,7 @@ import {
   IconAlertTriangle,
   IconCircleCheck,
   IconClock,
+  IconPencil,
 } from '@tabler/icons-react'
 
 const priorityConfig: Record<TaskPriority, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
@@ -27,10 +29,11 @@ const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType;
 }
 
 const TaskCard = ({ task }: { task: Task }) => {
+  const navigate = useNavigate()
   const priority = priorityConfig[task.priority]
   const status = statusConfig[task.status]
   const StatusIcon = status.icon
-
+  console.log('task', task);
   return (
     <Card className={cn('flex flex-col gap-0', task.status === 'done' && 'opacity-60')}>
       <CardHeader className="border-b pb-3">
@@ -38,9 +41,19 @@ const TaskCard = ({ task }: { task: Task }) => {
           <CardTitle className={cn('text-sm leading-snug', task.status === 'done' && 'line-through')}>
             {task.title}
           </CardTitle>
-          <Badge variant={priority.variant} className="shrink-0 text-xs">
-            {priority.label}
-          </Badge>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Badge variant={priority.variant} className="text-xs">
+              {priority.label}
+            </Badge>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              onClick={() => navigate({ to: '/tasks/$id/edit', params: { id: task.id } })}
+            >
+              <IconPencil size={13} stroke={1.75} />
+            </Button>
+          </div>
         </div>
         {task.description && (
           <CardDescription className="line-clamp-2 text-xs">
