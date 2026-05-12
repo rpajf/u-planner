@@ -1,5 +1,5 @@
 import type { TaskRepository } from '@core/repositories/task.repository'
-import type { Task, CreateTaskInput } from '@core/types/task'
+import type { Task, CreateTaskInput, UpdateTaskInput } from '@core/types/task'
 
 // Useful for development and tests — no database needed.
 export class InMemoryTaskRepository implements TaskRepository {
@@ -21,13 +21,23 @@ export class InMemoryTaskRepository implements TaskRepository {
       description: input.description,
       priority: input.priority,
       status: input.status,
+      startDate: input.startDate,
       dueDate: input.dueDate,
       estimatedDate: input.estimatedDate,
+      parentTaskId: input.parentTaskId ?? null,
+      checklist: input.checklist ?? [],
       userId: input.userId,
       createdAt: now,
       updatedAt: now,
     }
     this.tasks.push(task)
+    return task
+  }
+
+  async update(id: string, input: UpdateTaskInput) {
+    const task = this.tasks.find(t => t.id === id)
+    if (!task) return null
+    Object.assign(task, { ...input, updatedAt: new Date() })
     return task
   }
 

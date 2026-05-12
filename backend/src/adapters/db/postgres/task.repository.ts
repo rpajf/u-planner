@@ -12,6 +12,7 @@ const TASK_COLUMNS = `
   due_date AS "dueDate",
   estimated_date AS "estimatedDate",
   parent_task_id AS "parentTaskId",
+  checklist,
   user_id AS "userId",
   created_at AS "createdAt",
   updated_at AS "updatedAt"
@@ -48,6 +49,7 @@ export class PostgresTaskRepository implements TaskRepository {
         due_date,
         estimated_date,
         parent_task_id,
+        checklist,
         user_id
       )
       VALUES (
@@ -59,6 +61,7 @@ export class PostgresTaskRepository implements TaskRepository {
         ${input.dueDate},
         ${input.estimatedDate},
         ${input.parentTaskId ?? null},
+        ${this.sql.json(input.checklist ?? [])},
         ${input.userId}
       )
       RETURNING ${this.sql.unsafe(TASK_COLUMNS)}
@@ -77,6 +80,7 @@ export class PostgresTaskRepository implements TaskRepository {
         start_date = COALESCE(${input.startDate ?? null}, start_date),
         due_date = COALESCE(${input.dueDate ?? null}, due_date),
         estimated_date = COALESCE(${input.estimatedDate ?? null}, estimated_date),
+        checklist = COALESCE(${input.checklist !== undefined ? this.sql.json(input.checklist) : null}, checklist),
         updated_at = NOW()
       WHERE id = ${id}
       RETURNING ${this.sql.unsafe(TASK_COLUMNS)}
