@@ -30,17 +30,37 @@ const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType;
   done: { label: 'Done', icon: IconCircleCheck, className: 'text-emerald-500' },
 }
 
+type TaskColorState = 'done' | 'overdue' | 'in-progress' | 'new'
+
+const getTaskColorState = (task: Task): TaskColorState => {
+  if (task.status === 'done') return 'done'
+  const now = new Date()
+  const duePassed = task.dueDate && new Date(task.dueDate) < now
+  const estimatedPassed = task.estimatedDate && new Date(task.estimatedDate) < now
+  if (duePassed && estimatedPassed) return 'overdue'
+  const startedPassed = task.startDate && new Date(task.startDate) < now
+  if (startedPassed) return 'in-progress'
+  return 'new'
+}
+
+const taskColorStateStyles: Record<TaskColorState, string> = {
+  done: 'border-l-4 border-l-emerald-500 opacity-60',
+  overdue: 'border-l-4 border-l-destructive',
+  'in-progress': 'border-l-4 border-l-amber-500',
+  new: '',
+}
+
 const TaskCard = ({ task }: { task: Task }) => {
   const navigate = useNavigate()
   const priority = priorityConfig[task.priority]
   const status = statusConfig[task.status]
   const StatusIcon = status.icon
-  console.log('task', task);
+  const colorState = getTaskColorState(task)
   return (
-    <Card className={cn('flex flex-col gap-0', task.status === 'done' && 'opacity-60')}>
+    <Card className={cn('flex flex-col gap-0', taskColorStateStyles[colorState])}>
       <CardHeader className="border-b pb-3">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className={cn('text-sm leading-snug', task.status === 'done' && 'line-through')}>
+          <CardTitle className={cn('text-sm leading-snug', colorState === 'done' && 'line-through')}>
             {task.title}
           </CardTitle>
           <div className="flex shrink-0 items-center gap-1.5">

@@ -9,7 +9,6 @@ import {
   IconSettings,
   IconLayoutDashboard,
   IconPlus,
-  IconCirclePlus,
   IconCheckbox,
 } from '@tabler/icons-react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'

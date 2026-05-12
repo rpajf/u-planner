@@ -3,6 +3,11 @@ import { api } from '@/lib/api'
 export type TaskPriority = 'low' | 'medium' | 'high'
 export type TaskStatus = 'new' | 'pending' | 'done'
 
+export interface ChecklistItem {
+  text: string
+  checked: boolean
+}
+
 export interface Task {
   id: string
   title: string
@@ -13,6 +18,7 @@ export interface Task {
   dueDate?: string | null
   estimatedDate?: string | null
   parentTaskId?: string | null
+  checklist: ChecklistItem[]
   userId: string
   createdAt: string
   updatedAt: string
@@ -27,6 +33,7 @@ export interface CreateTaskPayload {
   dueDate?: string | null
   estimatedDate?: string | null
   parentTaskId?: string | null
+  checklist: ChecklistItem[]
   userId: string
 }
 
@@ -38,6 +45,7 @@ export interface UpdateTaskPayload {
   startDate?: string | null
   dueDate?: string | null
   estimatedDate?: string | null
+  checklist?: ChecklistItem[]
 }
 
 export const tasksApi = {

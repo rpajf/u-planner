@@ -1,7 +1,7 @@
-import { useForm } from "react-hook-form"
+import { useForm, useFieldArray } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { IconDeviceFloppy } from "@tabler/icons-react"
+import { IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react"
 import {
   Form,
   FormField,
@@ -24,6 +24,11 @@ import { tasksService } from "@/services/tasks"
 import { type Task } from "@/api/tasks"
 import { toast } from "sonner"
 
+const checklistItemSchema = z.object({
+  text: z.string().min(1, "Item text is required"),
+  checked: z.boolean(),
+})
+
 const taskSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().nullable().optional(),
@@ -41,9 +46,16 @@ const taskSchema = z.object({
     (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
     { message: "Estimated date cannot be in the past" }
   ),
+  checklist: z.array(checklistItemSchema).default([]),
 })
 
 type TaskFormValues = z.infer<typeof taskSchema>
+
+const toDateInputValue = (val: string | null | undefined): string => {
+  if (!val) return ""
+  // Handles both "2024-01-15" and "2024-01-15T00:00:00.000Z"
+  return val.slice(0, 10)
+}
 
 interface TaskFormProps {
   userId: string
@@ -67,10 +79,16 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
       description: task?.description ?? null,
       priority: task?.priority ?? "medium",
       status: task?.status ?? "new",
-      startDate: task?.startDate ?? null,
-      dueDate: task?.dueDate ?? null,
-      estimatedDate: task?.estimatedDate ?? null,
+      startDate: toDateInputValue(task?.startDate) || null,
+      dueDate: toDateInputValue(task?.dueDate) || null,
+      estimatedDate: toDateInputValue(task?.estimatedDate) || null,
+      checklist: task?.checklist ?? [],
     },
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "checklist",
   })
 
   const onSubmit = async (data: TaskFormValues) => {
@@ -130,7 +148,7 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Priority</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select priority" />
@@ -153,7 +171,7 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Status</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger className="w-full">
                       <SelectValue placeholder="Select status" />
@@ -216,6 +234,71 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
               </FormItem>
             )}
           />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <FormLabel>Checklist</FormLabel>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => append({ text: "", checked: false })}
+            >
+              <IconPlus size={14} stroke={1.75} />
+              Add item
+            </Button>
+          </div>
+
+          {fields.length === 0 && (
+            <p className="text-sm text-muted-foreground">No checklist items yet.</p>
+          )}
+
+          <div className="flex flex-col gap-2">
+            {fields.map((field, index) => (
+              <div key={field.id} className="flex items-center gap-2">
+                <FormField
+                  control={form.control}
+                  name={`checklist.${index}.checked`}
+                  render={({ field: checkField }) => (
+                    <FormControl>
+                      <input
+                        type="checkbox"
+                        checked={checkField.value}
+                        onChange={checkField.onChange}
+                        className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
+                      />
+                    </FormControl>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`checklist.${index}.text`}
+                  render={({ field: textField }) => (
+                    <FormItem className="flex-1 space-y-0">
+                      <FormControl>
+                        <Input
+                          placeholder="Checklist item"
+                          {...textField}
+                          className={form.watch(`checklist.${index}.checked`) ? "line-through text-muted-foreground" : ""}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => remove(index)}
+                  className="text-muted-foreground hover:text-destructive shrink-0"
+                >
+                  <IconTrash size={14} stroke={1.75} />
+                </Button>
+              </div>
+            ))}
+          </div>
         </div>
 
         {error && (
