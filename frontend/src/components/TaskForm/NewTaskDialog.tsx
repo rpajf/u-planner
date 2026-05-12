@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -19,9 +20,12 @@ export const NewTaskDialog = ({ userId, trigger }: NewTaskDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] overflow-y-auto sm:!max-w-[920px]">
         <DialogHeader>
-          <DialogTitle>New Task</DialogTitle>
+          <DialogTitle>Capture task</DialogTitle>
+          <DialogDescription>
+            Turn a loose intention into a planned, trackable piece of work.
+          </DialogDescription>
         </DialogHeader>
         <TaskForm userId={userId} onSuccess={() => setOpen(false)} />
       </DialogContent>

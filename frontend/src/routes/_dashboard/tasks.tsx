@@ -10,12 +10,16 @@ import { Loader } from '@/components/ui'
 import { NewTaskDialog } from '@/components/TaskForm'
 import { cn } from '@/lib/utils'
 import {
-  IconCalendarDue,
   IconAlertTriangle,
+  IconCalendarDue,
+  IconCalendarPlus,
   IconCircleCheck,
   IconClock,
+  IconListCheck,
   IconPencil,
   IconPlus,
+  IconSparkles,
+  IconTargetArrow,
 } from '@tabler/icons-react'
 
 const priorityConfig: Record<TaskPriority, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
@@ -24,11 +28,28 @@ const priorityConfig: Record<TaskPriority, { label: string; variant: 'default' |
   low: { label: 'Low', variant: 'secondary' },
 }
 
-const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType; className: string }> = {
-  new: { label: 'New', icon: IconClock, className: 'text-[var(--muted-foreground)]' },
-  pending: { label: 'Pending', icon: IconAlertTriangle, className: 'text-amber-500' },
-  done: { label: 'Done', icon: IconCircleCheck, className: 'text-emerald-500' },
+const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType; className: string; columnClassName: string }> = {
+  new: {
+    label: 'New',
+    icon: IconClock,
+    className: 'text-[var(--muted-foreground)]',
+    columnClassName: 'border-t-[var(--muted-foreground)]/30',
+  },
+  pending: {
+    label: 'Started',
+    icon: IconTargetArrow,
+    className: 'text-amber-600',
+    columnClassName: 'border-t-amber-500',
+  },
+  done: {
+    label: 'Completed',
+    icon: IconCircleCheck,
+    className: 'text-emerald-600',
+    columnClassName: 'border-t-emerald-500',
+  },
 }
+
+const TASK_COLUMNS: TaskStatus[] = ['new', 'pending', 'done']
 
 type TaskColorState = 'done' | 'overdue' | 'in-progress' | 'new'
 
@@ -44,10 +65,50 @@ const getTaskColorState = (task: Task): TaskColorState => {
 }
 
 const taskColorStateStyles: Record<TaskColorState, string> = {
-  done: 'border-l-4 border-l-emerald-500 opacity-60',
+  done: 'border-l-4 border-l-emerald-500 opacity-70',
   overdue: 'border-l-4 border-l-destructive',
   'in-progress': 'border-l-4 border-l-amber-500',
-  new: '',
+  new: 'border-l-4 border-l-transparent',
+}
+
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+})
+
+const formatDate = (value: string | null | undefined) => {
+  if (!value) return null
+  return dateFormatter.format(new Date(value))
+}
+
+const getChecklistProgress = (task: Task) => {
+  const total = task.checklist?.length ?? 0
+  const completed = task.checklist?.filter((item) => item.checked).length ?? 0
+  const percent = total > 0 ? Math.round((completed / total) * 100) : 0
+
+  return { completed, total, percent }
+}
+
+const getTaskInsight = (task: Task) => {
+  const colorState = getTaskColorState(task)
+
+  if (colorState === 'overdue') {
+    return { label: 'Needs attention', className: 'text-destructive' }
+  }
+
+  if (task.status === 'done') {
+    return { label: 'Completed', className: 'text-emerald-600' }
+  }
+
+  if (task.startDate) {
+    return { label: `Starts ${formatDate(task.startDate)}`, className: 'text-amber-600' }
+  }
+
+  if (task.estimatedDate) {
+    return { label: `Planned ${formatDate(task.estimatedDate)}`, className: 'text-[var(--muted-foreground)]' }
+  }
+
+  return { label: 'Unscheduled', className: 'text-[var(--muted-foreground)]' }
 }
 
 const TaskCard = ({ task }: { task: Task }) => {
@@ -56,57 +117,166 @@ const TaskCard = ({ task }: { task: Task }) => {
   const status = statusConfig[task.status]
   const StatusIcon = status.icon
   const colorState = getTaskColorState(task)
+  const progress = getChecklistProgress(task)
+  const insight = getTaskInsight(task)
+
   return (
-    <Card className={cn('flex flex-col gap-0', taskColorStateStyles[colorState])}>
-      <CardHeader className="border-b pb-3">
+    <Card className={cn('gap-0 rounded-lg transition-shadow hover:shadow-sm', taskColorStateStyles[colorState])}>
+      <CardHeader className="gap-3 border-b pb-3">
         <div className="flex items-start justify-between gap-2">
-          <CardTitle className={cn('text-sm leading-snug', colorState === 'done' && 'line-through')}>
-            {task.title}
-          </CardTitle>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <Badge variant={priority.variant} className="text-xs">
-              {priority.label}
-            </Badge>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6"
-              onClick={() => navigate({ to: '/tasks/$id/edit', params: { id: task.id } })}
-            >
-              <IconPencil size={13} stroke={1.75} />
-            </Button>
+          <div className="min-w-0 space-y-2">
+            <div className={cn('flex items-center gap-1.5 text-xs font-medium', insight.className)}>
+              {colorState === 'overdue' ? (
+                <IconAlertTriangle size={13} stroke={1.75} />
+              ) : (
+                <IconSparkles size={13} stroke={1.75} />
+              )}
+              <span>{insight.label}</span>
+            </div>
+            <CardTitle className={cn('text-sm leading-snug', colorState === 'done' && 'line-through')}>
+              {task.title}
+            </CardTitle>
           </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 shrink-0 text-[var(--muted-foreground)]"
+            onClick={() => navigate({ to: '/tasks/$id/edit', params: { id: task.id } })}
+            aria-label={`Edit ${task.title}`}
+          >
+            <IconPencil size={14} stroke={1.75} />
+          </Button>
         </div>
+
         {task.description && (
           <CardDescription className="line-clamp-2 text-xs">
             {task.description}
           </CardDescription>
         )}
-      </CardHeader>
-      <CardContent className="flex items-center justify-between gap-2 pt-3">
-        <div className={cn('flex items-center gap-1.5 text-xs', status.className)}>
-          <StatusIcon size={13} stroke={1.75} />
-          {status.label}
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant={priority.variant} className="text-xs">
+            {priority.label}
+          </Badge>
+          <Badge variant="outline" className={cn('text-xs', status.className)}>
+            <StatusIcon size={12} stroke={1.75} />
+            {status.label}
+          </Badge>
         </div>
-        {task.dueDate && (
-          <div className="flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
-            <IconCalendarDue size={13} stroke={1.75} />
-            {new Date(task.dueDate).toLocaleDateString()}
+      </CardHeader>
+
+      <CardContent className="space-y-3 pt-3">
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <DateChip icon={IconCalendarPlus} label="Start" value={task.startDate} />
+          <DateChip icon={IconCalendarDue} label="Due" value={task.dueDate} />
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span className="flex items-center gap-1.5">
+              <IconListCheck size={13} stroke={1.75} />
+              Checklist
+            </span>
+            <span>
+              {progress.total > 0 ? `${progress.completed}/${progress.total}` : 'None'}
+            </span>
           </div>
-        )}
+          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--muted)]">
+            <div
+              className={cn(
+                'h-full rounded-full transition-all',
+                progress.percent === 100 ? 'bg-emerald-500' : 'bg-[var(--primary)]'
+              )}
+              style={{ width: `${progress.percent}%` }}
+            />
+          </div>
+        </div>
       </CardContent>
     </Card>
   )
 }
 
+const DateChip = ({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ElementType
+  label: string
+  value?: string | null
+}) => {
+  return (
+    <div className="rounded-md border border-[var(--border)] px-2 py-1.5">
+      <div className="mb-0.5 flex items-center gap-1 text-[10px] uppercase text-[var(--muted-foreground)]">
+        <Icon size={12} stroke={1.75} />
+        {label}
+      </div>
+      <p className="text-xs font-medium text-[var(--foreground)]">
+        {formatDate(value) ?? 'Open'}
+      </p>
+    </div>
+  )
+}
+
+const TaskColumn = ({ status, tasks }: { status: TaskStatus; tasks: Task[] }) => {
+  const config = statusConfig[status]
+  const Icon = config.icon
+
+  return (
+    <section className={cn('rounded-lg border border-[var(--border)] border-t-2 bg-[var(--card)]', config.columnClassName)}>
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-2.5">
+        <div className="flex items-center gap-2">
+          <Icon size={16} stroke={1.75} className={config.className} />
+          <h2 className="text-sm font-medium text-[var(--foreground)]">{config.label}</h2>
+        </div>
+        <Badge variant="secondary" className="text-xs">
+          {tasks.length}
+        </Badge>
+      </div>
+
+      <div className="space-y-3 p-3">
+        {tasks.length > 0 ? (
+          tasks.map((task) => <TaskCard key={task.id} task={task} />)
+        ) : (
+          <p className="rounded-md border border-dashed border-[var(--border)] px-3 py-6 text-center text-xs text-[var(--muted-foreground)]">
+            No tasks here.
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+const PlannerMetric = ({
+  label,
+  value,
+  helper,
+}: {
+  label: string
+  value: string | number
+  helper: string
+}) => (
+  <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3">
+    <p className="text-xs text-[var(--muted-foreground)]">{label}</p>
+    <p className="mt-1 text-2xl font-semibold leading-none text-[var(--foreground)]">{value}</p>
+    <p className="mt-1 text-xs text-[var(--muted-foreground)]">{helper}</p>
+  </div>
+)
+
 const TasksPage = () => {
   const { tasks, isLoading, error } = useTasks()
+  const openTasks = tasks.filter((task) => task.status !== 'done')
+  const pendingTasks = tasks.filter((task) => task.status === 'pending')
+  const completedTasks = tasks.filter((task) => task.status === 'done')
+  const completionPercent = tasks.length > 0
+    ? Math.round((completedTasks.length / tasks.length) * 100)
+    : 0
 
   return (
     <div className="w-full max-w-6xl space-y-6">
       <PageHeader
         title="Tasks"
-        description="All your tasks in one place."
+        description="Plan the work, track momentum, and keep each task ready to become reusable context."
         actions={
           <NewTaskDialog
             userId="4af818a9-05c2-444f-9855-e7532c94e3fc"
@@ -120,10 +290,16 @@ const TasksPage = () => {
         }
       />
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <PlannerMetric label="Open loops" value={openTasks.length} helper="Tasks still active" />
+        <PlannerMetric label="Started" value={pendingTasks.length} helper="Already in progress" />
+        <PlannerMetric label="Completion" value={`${completionPercent}%`} helper="Completed this cycle" />
+      </div>
+
       {isLoading && (
         <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
           <Loader />
-          Loading tasks…
+          Loading tasks...
         </div>
       )}
 
@@ -132,13 +308,20 @@ const TasksPage = () => {
       )}
 
       {!isLoading && !error && tasks.length === 0 && (
-        <p className="text-sm text-[var(--muted-foreground)]">No tasks yet. Create your first one.</p>
+        <div className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-10 text-center">
+          <p className="text-sm font-medium text-[var(--foreground)]">No tasks yet.</p>
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">Create the first task and start shaping your week.</p>
+        </div>
       )}
 
       {!isLoading && tasks.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {tasks.map((task) => (
-            <TaskCard key={task.id} task={task} />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {TASK_COLUMNS.map((status) => (
+            <TaskColumn
+              key={status}
+              status={status}
+              tasks={tasks.filter((task) => task.status === status)}
+            />
           ))}
         </div>
       )}

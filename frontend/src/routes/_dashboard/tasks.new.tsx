@@ -6,15 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 
 const NewTaskPage = () => {
   return (
-    <section className="w-full max-w-3xl space-y-4">
+    <section className="w-full max-w-5xl space-y-4">
       <PageHeader
-        title="New Task"
-        description="Add a new task to your planner."
+        title="Capture task"
+        description="Turn a loose intention into a planned, trackable piece of work."
       />
       <Card>
         <CardHeader className="border-b">
-          <CardTitle className="text-sm">Task details</CardTitle>
-          <CardDescription>Fill in the fields below to create your task.</CardDescription>
+          <CardTitle className="text-sm">Task workspace</CardTitle>
+          <CardDescription>Define the commitment, planning window, and proof of progress.</CardDescription>
         </CardHeader>
         <CardContent className="pt-4">
           {/* TODO: replace with userId from auth context */}
