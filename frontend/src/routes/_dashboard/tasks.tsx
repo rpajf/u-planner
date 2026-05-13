@@ -5,6 +5,7 @@ import { type Task, type TaskStatus } from '@/api/tasks'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { Loader } from '@/components/ui'
 import { NewTaskDialog } from '@/components/TaskForm'
 import { TaskCard } from '@/components/tasks/TaskCard'
@@ -12,9 +13,22 @@ import { cn } from '@/lib/utils'
 import {
   IconCircleCheck,
   IconClock,
+  IconSearch,
   IconPlus,
   IconTargetArrow,
+  IconX,
 } from '@tabler/icons-react'
+import {
+  type TaskStatusFilter,
+  useTaskFilters,
+} from '@/hooks/useTasksFilters'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType; className: string; columnClassName: string }> = {
   new: {
@@ -97,12 +111,19 @@ const PlannerMetric = ({
 
 const TasksPage = () => {
   const { tasks, isLoading, error } = useTasks()
-
-  const openTasks = tasks.filter((task) => task.status !== 'done')
-  const pendingTasks = tasks.filter((task) => getTaskColumnStatus(task) === 'pending')
-  const completedTasks = tasks.filter((task) => task.status === 'done')
-  const completionPercent = tasks.length > 0
-    ? Math.round((completedTasks.length / tasks.length) * 100)
+  const {
+    state,
+    filteredTasks,
+    hasActiveFilters,
+    handleSetSearch,
+    handleSetStatus,
+    resetFilters,
+  } = useTaskFilters(tasks, getTaskColumnStatus)
+  const openTasks = filteredTasks.filter((task) => task.status !== 'done')
+  const pendingTasks = filteredTasks.filter((task) => getTaskColumnStatus(task) === 'pending')
+  const completedTasks = filteredTasks.filter((task) => task.status === 'done')
+  const completionPercent = filteredTasks.length > 0
+    ? Math.round((completedTasks.length / filteredTasks.length) * 100)
     : 0
 
   return (
@@ -129,6 +150,54 @@ const TasksPage = () => {
         <PlannerMetric label="Completion" value={`${completionPercent}%`} helper="Completed this cycle" />
       </div>
 
+      <div className="flex flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
+          <IconSearch
+            size={15}
+            stroke={1.75}
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
+          />
+          <Input
+            value={state.search}
+            onChange={(event) => handleSetSearch(event.target.value)}
+            placeholder="Search tasks"
+            className="pl-8"
+            aria-label="Search tasks"
+          />
+        </div>
+
+        <div className="flex gap-2">
+          <Select
+            value={state.status}
+            onValueChange={(value) => handleSetStatus(value as TaskStatusFilter)}
+          >
+            <SelectTrigger className="w-full sm:w-40" aria-label="Filter by status">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Status</SelectItem>
+              {TASK_COLUMNS.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {statusConfig[status].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {hasActiveFilters && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={resetFilters}
+              aria-label="Clear filters"
+            >
+              <IconX size={14} stroke={1.75} />
+            </Button>
+          )}
+        </div>
+      </div>
+
       {isLoading && (
         <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
           <Loader />
@@ -147,13 +216,20 @@ const TasksPage = () => {
         </div>
       )}
 
-      {!isLoading && tasks.length > 0 && (
+      {!isLoading && !error && tasks.length > 0 && filteredTasks.length === 0 && (
+        <div className="rounded-lg border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-10 text-center">
+          <p className="text-sm font-medium text-[var(--foreground)]">No matching tasks.</p>
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">Adjust the filters to bring more tasks back into view.</p>
+        </div>
+      )}
+
+      {!isLoading && !error && filteredTasks.length > 0 && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           {TASK_COLUMNS.map((status) => (
             <TaskColumn
               key={status}
               status={status}
-              tasks={tasks.filter((task) => getTaskColumnStatus(task) === status)}
+              tasks={filteredTasks.filter((task) => getTaskColumnStatus(task) === status)}
             />
           ))}
         </div>

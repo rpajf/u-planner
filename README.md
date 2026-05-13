@@ -2,12 +2,13 @@
 
 A personal productivity app for weekly planning, task management, and linked notes.
 
-## Stack
+## Technologies Used
 
-- **Frontend** — React, TanStack Router, shadcn/ui, Tailwind CSS
-- **Backend** — Node.js, Express 5, TypeScript
-- **Database** — PostgreSQL (raw SQL via `postgres`)
-- **Monorepo** — npm workspaces
+- **Frontend** — React 19, Vite, TypeScript, TanStack Router, Tailwind CSS, shadcn/ui, Radix UI, Lucide React, Tabler Icons, React Hook Form, Zod, Axios, date-fns, React Big Calendar
+- **Backend** — Node.js, Express 5, TypeScript, CORS, dotenv, tsx
+- **Database** — PostgreSQL with raw SQL through the `postgres` client
+- **Shared Packages** — npm workspaces with `@u-planner/types`
+- **Tooling** — ESLint, TypeScript ESLint, Vite React plugin, React Compiler preset, Tailwind CSS Vite plugin
 
 ## Getting started
 
