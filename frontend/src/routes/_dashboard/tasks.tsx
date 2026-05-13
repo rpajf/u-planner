@@ -51,6 +51,17 @@ const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType;
 
 const TASK_COLUMNS: TaskStatus[] = ['new', 'pending', 'done']
 
+const hasStarted = (task: Task) => {
+  if (!task.startDate) return false
+  return new Date(task.startDate) <= new Date()
+}
+
+const getTaskColumnStatus = (task: Task): TaskStatus => {
+  if (task.status === 'done') return 'done'
+  if (task.status === 'pending' || hasStarted(task)) return 'pending'
+  return 'new'
+}
+
 type TaskColorState = 'done' | 'overdue' | 'in-progress' | 'new'
 
 const getTaskColorState = (task: Task): TaskColorState => {
@@ -59,8 +70,7 @@ const getTaskColorState = (task: Task): TaskColorState => {
   const duePassed = task.dueDate && new Date(task.dueDate) < now
   const estimatedPassed = task.estimatedDate && new Date(task.estimatedDate) < now
   if (duePassed && estimatedPassed) return 'overdue'
-  const startedPassed = task.startDate && new Date(task.startDate) < now
-  if (startedPassed) return 'in-progress'
+  if (hasStarted(task)) return 'in-progress'
   return 'new'
 }
 
@@ -266,7 +276,7 @@ const PlannerMetric = ({
 const TasksPage = () => {
   const { tasks, isLoading, error } = useTasks()
   const openTasks = tasks.filter((task) => task.status !== 'done')
-  const pendingTasks = tasks.filter((task) => task.status === 'pending')
+  const pendingTasks = tasks.filter((task) => getTaskColumnStatus(task) === 'pending')
   const completedTasks = tasks.filter((task) => task.status === 'done')
   const completionPercent = tasks.length > 0
     ? Math.round((completedTasks.length / tasks.length) * 100)
@@ -320,7 +330,7 @@ const TasksPage = () => {
             <TaskColumn
               key={status}
               status={status}
-              tasks={tasks.filter((task) => task.status === status)}
+              tasks={tasks.filter((task) => getTaskColumnStatus(task) === status)}
             />
           ))}
         </div>

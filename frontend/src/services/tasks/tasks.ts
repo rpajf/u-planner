@@ -13,8 +13,13 @@ const updateTask = async (id: string, payload: UpdateTaskPayload) => {
   return api.put<Task, UpdateTaskPayload>(`/tasks/${id}`, payload)
 }
 
+const deleteTask = async (id: string) => {
+  return api.delete(`/tasks/${id}`)
+}
+
 export const tasksService = {
   getAllTasks,
   createTask,
   updateTask,
+  deleteTask,
 }

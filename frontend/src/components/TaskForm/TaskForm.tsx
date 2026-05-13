@@ -1,7 +1,16 @@
-import { useForm, useFieldArray } from "react-hook-form"
+import { useState } from "react"
+import { useFieldArray, useForm, type Control } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react"
+import {
+  IconCalendarTime,
+  IconDeviceFloppy,
+  IconFlag,
+  IconListCheck,
+  IconNotes,
+  IconPlus,
+  IconTrash,
+} from "@tabler/icons-react"
 import {
   Form,
   FormField,
@@ -19,10 +28,11 @@ import {
   SelectItem,
   Loader,
 } from "@/components/ui"
-import { useRequest } from "@/hooks/useRequest"
-import { tasksService } from "@/services/tasks"
+import { useTasks } from "@/providers/TaskProvider"
 import { type Task } from "@/api/tasks"
+import { cn } from "@/lib/utils"
 import { toast } from "sonner"
+import { FormSection } from "./FormSection"
 
 const checklistItemSchema = z.object({
   text: z.string().min(1, "Item text is required"),
@@ -35,25 +45,24 @@ const taskSchema = z.object({
   priority: z.enum(["low", "medium", "high"]),
   status: z.enum(["new", "pending", "done"]),
   startDate: z.string().nullable().optional().refine(
-    (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
+    (val) => !val || val >= new Date().toLocaleDateString("en-CA"),
     { message: "Start date cannot be in the past" }
   ),
   dueDate: z.string().nullable().optional().refine(
-    (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
+    (val) => !val || val >= new Date().toLocaleDateString("en-CA"),
     { message: "Due date cannot be in the past" }
   ),
   estimatedDate: z.string().nullable().optional().refine(
-    (val) => !val || val >= new Date().toLocaleDateString('en-CA'),
+    (val) => !val || val >= new Date().toLocaleDateString("en-CA"),
     { message: "Estimated date cannot be in the past" }
   ),
-  checklist: z.array(checklistItemSchema).default([]),
+  checklist: z.array(checklistItemSchema),
 })
 
 type TaskFormValues = z.infer<typeof taskSchema>
 
 const toDateInputValue = (val: string | null | undefined): string => {
   if (!val) return ""
-  // Handles both "2024-01-15" and "2024-01-15T00:00:00.000Z"
   return val.slice(0, 10)
 }
 
@@ -66,11 +75,9 @@ interface TaskFormProps {
 export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
   const isEditing = !!task
 
-  const [createTask, { loading: createLoading, error: createError }] = useRequest(tasksService.createTask)
-  const [updateTask, { loading: updateLoading, error: updateError }] = useRequest(tasksService.updateTask)
-
-  const isLoading = createLoading || updateLoading
-  const error = createError || updateError
+  const { createTask, updateTask } = useTasks()
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   const form = useForm<TaskFormValues>({
     resolver: zodResolver(taskSchema),
@@ -91,154 +98,172 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
     name: "checklist",
   })
 
+  const checklist = form.watch("checklist")
+  const completedItems = checklist.filter((item) => item.checked).length
+  const progress = checklist.length > 0
+    ? Math.round((completedItems / checklist.length) * 100)
+    : 0
+
   const onSubmit = async (data: TaskFormValues) => {
+    setIsLoading(true)
+    setError(null)
     try {
       if (isEditing) {
         await updateTask(task.id, data)
+        toast.success("Task updated")
       } else {
         await createTask({ ...data, userId })
-        toast.success('New task created')
+        toast.success("New task created")
         form.reset()
       }
       onSuccess?.()
-    } catch {
-      // error is handled by the hook
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong')
+    } finally {
+      setIsLoading(false)
     }
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-5">
-        <FormField
-          control={form.control}
-          name="title"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Title</FormLabel>
-              <FormControl>
-                <Input placeholder="Task title" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Description</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="Optional description"
-                  {...field}
-                  value={field.value ?? ""}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--muted)]/35 p-4">
+          <p className="text-xs font-medium uppercase text-[var(--muted-foreground)]">
+            Task brief
+          </p>
           <FormField
             control={form.control}
-            name="priority"
+            name="title"
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>Priority</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select priority" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="low">Low</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="status"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Status</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select status" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="new">New</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="done">Done</SelectItem>
-                  </SelectContent>
-                </Select>
+              <FormItem className="mt-3">
+                <FormControl>
+                  <Input
+                    placeholder="What needs to move forward?"
+                    {...field}
+                    className="h-11 border-0 bg-[var(--background)] text-base font-medium shadow-none"
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <FormSection
+          icon={<IconNotes size={16} stroke={1.75} />}
+          title="Context"
+          description="Keep enough detail here so future-you remembers why this task mattered."
+        >
           <FormField
             control={form.control}
-            name="startDate"
+            name="description"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Start Date</FormLabel>
                 <FormControl>
-                  <Input type="date" {...field} value={field.value ?? ""} />
+                  <textarea
+                    placeholder="Add notes, decisions, links, or acceptance criteria..."
+                    {...field}
+                    value={field.value ?? ""}
+                    className="min-h-24 w-full resize-none rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
                 </FormControl>
-                <FormDescription>When work begins</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
+        </FormSection>
 
-          <FormField
-            control={form.control}
-            name="dueDate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Due Date</FormLabel>
-                <FormControl>
-                  <Input type="date" {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormDescription>Hard deadline</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <div className="grid gap-4 xl:grid-cols-[0.9fr_1.4fr]">
+          <FormSection
+            icon={<IconFlag size={16} stroke={1.75} />}
+            title="State"
+            description="Separate urgency from actual workflow state."
+          >
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+              <FormField
+                control={form.control}
+                name="priority"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Priority</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select priority" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <FormField
-            control={form.control}
-            name="estimatedDate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Estimated Date</FormLabel>
-                <FormControl>
-                  <Input type="date" {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormDescription>Planned work date</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="new">New</SelectItem>
+                        <SelectItem value="pending">Started</SelectItem>
+                        <SelectItem value="done">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Completed means the task is finished and ready to review later.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </FormSection>
+
+          <FormSection
+            icon={<IconCalendarTime size={16} stroke={1.75} />}
+            title="Planning window"
+            description="Start date is intent, estimated date is planned effort, due date is the hard stop."
+          >
+            <div className="grid gap-4 sm:grid-cols-3">
+              <DateField
+                control={form.control}
+                name="startDate"
+                label="Start"
+                description="Begin work"
+              />
+              <DateField
+                control={form.control}
+                name="estimatedDate"
+                label="Planned"
+                description="Focus slot"
+              />
+              <DateField
+                control={form.control}
+                name="dueDate"
+                label="Due"
+                description="Deadline"
+              />
+            </div>
+          </FormSection>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <FormLabel>Checklist</FormLabel>
+        <FormSection
+          icon={<IconListCheck size={16} stroke={1.75} />}
+          title="Checklist"
+          description="Break the task into visible proof of progress."
+          action={
             <Button
               type="button"
               variant="ghost"
@@ -248,71 +273,131 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
               <IconPlus size={14} stroke={1.75} />
               Add item
             </Button>
-          </div>
-
-          {fields.length === 0 && (
-            <p className="text-sm text-muted-foreground">No checklist items yet.</p>
-          )}
-
-          <div className="flex flex-col gap-2">
-            {fields.map((field, index) => (
-              <div key={field.id} className="flex items-center gap-2">
-                <FormField
-                  control={form.control}
-                  name={`checklist.${index}.checked`}
-                  render={({ field: checkField }) => (
-                    <FormControl>
-                      <input
-                        type="checkbox"
-                        checked={checkField.value}
-                        onChange={checkField.onChange}
-                        className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
-                      />
-                    </FormControl>
+          }
+        >
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>{completedItems} of {checklist.length} complete</span>
+                <span>{progress}%</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-[var(--muted)]">
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-all",
+                    progress === 100 ? "bg-emerald-500" : "bg-[var(--primary)]"
                   )}
+                  style={{ width: `${progress}%` }}
                 />
-                <FormField
-                  control={form.control}
-                  name={`checklist.${index}.text`}
-                  render={({ field: textField }) => (
-                    <FormItem className="flex-1 space-y-0">
+              </div>
+            </div>
+
+            {fields.length === 0 && (
+              <button
+                type="button"
+                onClick={() => append({ text: "", checked: false })}
+                className="w-full rounded-lg border border-dashed border-[var(--border)] px-3 py-5 text-sm text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)]/50"
+              >
+                Add the first checkpoint
+              </button>
+            )}
+
+            <div className="space-y-2">
+              {fields.map((field, index) => (
+                <div key={field.id} className="flex items-start gap-2">
+                  <FormField
+                    control={form.control}
+                    name={`checklist.${index}.checked`}
+                    render={({ field: checkField }) => (
                       <FormControl>
-                        <Input
-                          placeholder="Checklist item"
-                          {...textField}
-                          className={form.watch(`checklist.${index}.checked`) ? "line-through text-muted-foreground" : ""}
+                        <input
+                          type="checkbox"
+                          checked={checkField.value}
+                          onChange={checkField.onChange}
+                          className="mt-2 h-4 w-4 cursor-pointer rounded border-border accent-primary"
                         />
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => remove(index)}
-                  className="text-muted-foreground hover:text-destructive shrink-0"
-                >
-                  <IconTrash size={14} stroke={1.75} />
-                </Button>
-              </div>
-            ))}
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`checklist.${index}.text`}
+                    render={({ field: textField }) => (
+                      <FormItem className="flex-1 space-y-0">
+                        <FormControl>
+                          <Input
+                            placeholder="Checkpoint"
+                            {...textField}
+                            className={cn(
+                              form.watch(`checklist.${index}.checked`) && "text-muted-foreground line-through"
+                            )}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => remove(index)}
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
+                    aria-label="Remove checklist item"
+                  >
+                    <IconTrash size={14} stroke={1.75} />
+                  </Button>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        </FormSection>
 
         {error && (
-          <p className="text-sm text-destructive">{error.message}</p>
+          <p className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
         )}
 
-        <Button type="submit" className="self-end" disabled={isLoading}>
-          {isLoading
-            ? <Loader />
-            : <IconDeviceFloppy size={16} stroke={1.75} />
-          }
-          {isEditing ? 'Save changes' : 'Save task'}
-        </Button>
+        <div className="flex justify-end">
+          <Button type="submit" disabled={isLoading}>
+            {isLoading
+              ? <Loader />
+              : <IconDeviceFloppy size={16} stroke={1.75} />
+            }
+            {isEditing ? "Save changes" : "Save task"}
+          </Button>
+        </div>
       </form>
     </Form>
   )
 }
+
+const DateField = ({
+  control,
+  name,
+  label,
+  description,
+}: {
+  control: TaskFormControl
+  name: "startDate" | "estimatedDate" | "dueDate"
+  label: string
+  description: string
+}) => (
+  <FormField
+    control={control}
+    name={name}
+    render={({ field }) => (
+      <FormItem>
+        <FormLabel>{label}</FormLabel>
+        <FormControl>
+          <Input type="date" {...field} value={field.value ?? ""} />
+        </FormControl>
+        <FormDescription>{description}</FormDescription>
+        <FormMessage />
+      </FormItem>
+    )}
+  />
+)
+
+type TaskFormControl = Control<TaskFormValues>

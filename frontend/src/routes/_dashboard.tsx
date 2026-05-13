@@ -1,5 +1,6 @@
 import { createRoute, Outlet, redirect } from '@tanstack/react-router'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { TaskProvider } from '@/providers'
 import { RootRoute } from './__root'
 
 export const dashboardRoute = createRoute({
@@ -12,8 +13,10 @@ export const dashboardRoute = createRoute({
     }
   },
   component: () => (
-    <DashboardLayout>
-      <Outlet />
-    </DashboardLayout>
+    <TaskProvider>
+      <DashboardLayout>
+        <Outlet />
+      </DashboardLayout>
+    </TaskProvider>
   ),
 })
