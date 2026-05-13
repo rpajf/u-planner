@@ -10,6 +10,7 @@ const EditTaskPage = () => {
   const { id } = EditTaskRoute.useParams()
   const navigate = useNavigate()
   const { tasks, isLoading } = useTasks()
+  console.log('tasks', tasks);
 
   const task = tasks.find((t) => t.id === id)
 

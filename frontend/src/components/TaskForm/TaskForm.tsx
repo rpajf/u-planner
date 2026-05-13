@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useFieldArray, useForm, type Control } from "react-hook-form"
+import { useFieldArray, useForm, useWatch, type Control } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
@@ -44,18 +44,9 @@ const taskSchema = z.object({
   description: z.string().nullable().optional(),
   priority: z.enum(["low", "medium", "high"]),
   status: z.enum(["new", "pending", "done"]),
-  startDate: z.string().nullable().optional().refine(
-    (val) => !val || val >= new Date().toLocaleDateString("en-CA"),
-    { message: "Start date cannot be in the past" }
-  ),
-  dueDate: z.string().nullable().optional().refine(
-    (val) => !val || val >= new Date().toLocaleDateString("en-CA"),
-    { message: "Due date cannot be in the past" }
-  ),
-  estimatedDate: z.string().nullable().optional().refine(
-    (val) => !val || val >= new Date().toLocaleDateString("en-CA"),
-    { message: "Estimated date cannot be in the past" }
-  ),
+  startDate: z.string().nullable().optional(),
+  dueDate: z.string().nullable().optional(),
+  estimatedDate: z.string().nullable().optional(),
   checklist: z.array(checklistItemSchema),
 })
 
@@ -98,7 +89,10 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
     name: "checklist",
   })
 
-  const checklist = form.watch("checklist")
+  const checklist = useWatch({
+    control: form.control,
+    name: "checklist",
+  })
   const completedItems = checklist.filter((item) => item.checked).length
   const progress = checklist.length > 0
     ? Math.round((completedItems / checklist.length) * 100)
@@ -329,7 +323,7 @@ export const TaskForm = ({ userId, task, onSuccess }: TaskFormProps) => {
                             placeholder="Checkpoint"
                             {...textField}
                             className={cn(
-                              form.watch(`checklist.${index}.checked`) && "text-muted-foreground line-through"
+                              checklist[index]?.checked && "text-muted-foreground line-through"
                             )}
                           />
                         </FormControl>
