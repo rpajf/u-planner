@@ -1,4 +1,5 @@
 import { createRoute } from '@tanstack/react-router'
+import { useState } from 'react'
 import { dashboardRoute } from '../_dashboard'
 import { useTasks } from '@/hooks/useTasks'
 import { type Task, type TaskStatus } from '@/api/tasks'
@@ -9,7 +10,18 @@ import { Input } from '@/components/ui/input'
 import { Loader } from '@/components/ui'
 import { NewTaskDialog } from '@/components/TaskForm'
 import { TaskCard } from '@/components/tasks/TaskCard'
+import { DraggableItem, DroppableZone } from '@/components/dnd'
 import { cn } from '@/lib/utils'
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core'
 import {
   IconCircleCheck,
   IconClock,
@@ -53,43 +65,55 @@ const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType;
 
 const TASK_COLUMNS: TaskStatus[] = ['new', 'pending', 'done']
 
-const hasStarted = (task: Task) => {
-  if (!task.startDate) return false
-  return new Date(task.startDate) <= new Date()
-}
-
-const getTaskColumnStatus = (task: Task): TaskStatus => {
-  if (task.status === 'done') return 'done'
-  if (task.status === 'pending' || hasStarted(task)) return 'pending'
-  return 'new'
-}
+const getTaskColumnStatus = (task: Task): TaskStatus => task.status
 
 const TaskColumn = ({ status, tasks }: { status: TaskStatus; tasks: Task[] }) => {
   const config = statusConfig[status]
   const Icon = config.icon
 
   return (
-    <section className={cn('rounded-lg border border-[var(--border)] border-t-2 bg-[var(--card)]', config.columnClassName)}>
-      <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <Icon size={16} stroke={1.75} className={config.className} />
-          <h2 className="text-sm font-medium text-[var(--foreground)]">{config.label}</h2>
-        </div>
-        <Badge variant="secondary" className="text-xs">
-          {tasks.length}
-        </Badge>
-      </div>
+    <DroppableZone id={status}>
+      {(isOver) => (
+        <section className={cn(
+          'rounded-lg border border-t-2 bg-[var(--card)] transition-colors',
+          config.columnClassName,
+          isOver ? 'border-[var(--ring)]' : 'border-[var(--border)]',
+        )}>
+          <div className="flex items-center justify-between border-b border-[var(--border)] px-3 py-2.5">
+            <div className="flex items-center gap-2">
+              <Icon size={16} stroke={1.75} className={config.className} />
+              <h2 className="text-sm font-medium text-[var(--foreground)]">{config.label}</h2>
+            </div>
+            <Badge variant="secondary" className="text-xs">
+              {tasks.length}
+            </Badge>
+          </div>
 
-      <div className="space-y-3 p-3">
-        {tasks.length > 0 ? (
-          tasks.map((task) => <TaskCard key={task.id} task={task} />)
-        ) : (
-          <p className="rounded-md border border-dashed border-[var(--border)] px-3 py-6 text-center text-xs text-[var(--muted-foreground)]">
-            No tasks here.
-          </p>
-        )}
-      </div>
-    </section>
+          <div className="min-h-20 space-y-3 p-3">
+            {tasks.length > 0 ? (
+              tasks.map((task) => (
+                <DraggableItem key={task.id} id={task.id} droppable>
+                  {(isDragging) => (
+                    <div className={cn('rounded-lg', isDragging && 'opacity-40')}>
+                      <TaskCard task={task} />
+                    </div>
+                  )}
+                </DraggableItem>
+              ))
+            ) : (
+              <p className={cn(
+                'rounded-md border border-dashed px-3 py-6 text-center text-xs transition-colors',
+                isOver
+                  ? 'border-[var(--ring)] text-[var(--foreground)]'
+                  : 'border-[var(--border)] text-[var(--muted-foreground)]'
+              )}>
+                {isOver ? 'Drop here' : 'No tasks here.'}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+    </DroppableZone>
   )
 }
 
@@ -110,7 +134,46 @@ const PlannerMetric = ({
 )
 
 const TasksPage = () => {
-  const { tasks, isLoading, error } = useTasks()
+  const { tasks, isLoading, error, updateTask } = useTasks()
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
+  )
+
+  const activeTask = activeTaskId ? tasks.find(t => t.id === activeTaskId) ?? null : null
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveTaskId(event.active.id as string)
+  }
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    setActiveTaskId(null)
+    if (!over) return
+
+    const taskId = active.id as string
+    const overId = over.id as string
+
+    // over.id is either a column status ('new'|'pending'|'done')
+    // or 'over-{taskId}' when dropped on top of another card
+    let newStatus: TaskStatus
+    if (TASK_COLUMNS.includes(overId as TaskStatus)) {
+      newStatus = overId as TaskStatus
+    } else if (overId.startsWith('over-')) {
+      const overTaskId = overId.slice(5)
+      const overTask = tasks.find(t => t.id === overTaskId)
+      if (!overTask) return
+      newStatus = getTaskColumnStatus(overTask)
+    } else {
+      return
+    }
+
+    const task = tasks.find(t => t.id === taskId)
+    if (!task || getTaskColumnStatus(task) === newStatus) return
+    updateTask(taskId, { status: newStatus })
+  }
+
   const {
     state,
     filteredTasks,
@@ -224,15 +287,25 @@ const TasksPage = () => {
       )}
 
       {!isLoading && !error && filteredTasks.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {TASK_COLUMNS.map((status) => (
-            <TaskColumn
-              key={status}
-              status={status}
-              tasks={filteredTasks.filter((task) => getTaskColumnStatus(task) === status)}
-            />
-          ))}
-        </div>
+        <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {TASK_COLUMNS.map((status) => (
+              <TaskColumn
+                key={status}
+                status={status}
+                tasks={filteredTasks.filter((task) => getTaskColumnStatus(task) === status)}
+              />
+            ))}
+          </div>
+
+          <DragOverlay>
+            {activeTask && (
+              <div className="rotate-1 opacity-90 shadow-lg">
+                <TaskCard task={activeTask} />
+              </div>
+            )}
+          </DragOverlay>
+        </DndContext>
       )}
     </div>
   )
