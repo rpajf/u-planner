@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { type Task, type TaskPriority, type TaskStatus } from '@/api/tasks'
+import { getTaskColorState, getChecklistProgress, getTaskInsight, type TaskColorState } from '@/utils/tasks'
+import { formatDate } from '@/lib/date'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -30,8 +32,6 @@ const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType;
   done: { label: 'Completed', icon: IconCircleCheck, className: 'text-emerald-600' },
 }
 
-type TaskColorState = 'done' | 'overdue' | 'in-progress' | 'new'
-
 const taskColorStateStyles: Record<TaskColorState, string> = {
   done: 'border-l-4 border-l-emerald-500 opacity-70',
   overdue: 'border-l-4 border-l-destructive',
@@ -39,15 +39,6 @@ const taskColorStateStyles: Record<TaskColorState, string> = {
   new: 'border-l-4 border-l-transparent',
 }
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-})
-
-const formatDate = (value: string | null | undefined) => {
-  if (!value) return null
-  return dateFormatter.format(new Date(value))
-}
 
 export const TaskCard = ({ task }: { task: Task }) => {
   const navigate = useNavigate()
@@ -200,45 +191,3 @@ const DateChip = ({
   )
 }
 
-const hasStarted = (task: Task) => {
-  if (!task.startDate) return false
-  return new Date(task.startDate) <= new Date()
-}
-
-const getTaskColorState = (task: Task): TaskColorState => {
-  if (task.status === 'done') return 'done'
-  const duePassed = task.dueDate && new Date(task.dueDate) < new Date()
-  if (duePassed) return 'overdue'
-  if (hasStarted(task)) return 'in-progress'
-  return 'new'
-}
-
-const getChecklistProgress = (task: Task) => {
-  const total = task.checklist?.length ?? 0
-  const completed = task.checklist?.filter((item) => item.checked).length ?? 0
-  const percent = total > 0 ? Math.round((completed / total) * 100) : 0
-
-  return { completed, total, percent }
-}
-
-const getTaskInsight = (task: Task) => {
-  const colorState = getTaskColorState(task)
-
-  if (colorState === 'overdue') {
-    return { label: 'Needs attention', className: 'text-destructive' }
-  }
-
-  if (task.status === 'done') {
-    return { label: 'Completed', className: 'text-emerald-600' }
-  }
-
-  if (task.startDate) {
-    return { label: `Starts ${formatDate(task.startDate)}`, className: 'text-amber-600' }
-  }
-
-  if (task.estimatedDate) {
-    return { label: `Planned ${formatDate(task.estimatedDate)}`, className: 'text-[var(--muted-foreground)]' }
-  }
-
-  return { label: 'Unscheduled', className: 'text-[var(--muted-foreground)]' }
-}

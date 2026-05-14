@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { dashboardRoute } from '../_dashboard'
 import { useTasks } from '@/hooks/useTasks'
 import { type Task, type TaskStatus } from '@/api/tasks'
+import { TASK_COLUMNS, getTaskColumnStatus, resolveDropStatus } from '@/utils/tasks'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -63,9 +64,6 @@ const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType;
   },
 }
 
-const TASK_COLUMNS: TaskStatus[] = ['new', 'pending', 'done']
-
-const getTaskColumnStatus = (task: Task): TaskStatus => task.status
 
 const TaskColumn = ({ status, tasks }: { status: TaskStatus; tasks: Task[] }) => {
   const config = statusConfig[status]
@@ -153,21 +151,8 @@ const TasksPage = () => {
     if (!over) return
 
     const taskId = active.id as string
-    const overId = over.id as string
-
-    // over.id is either a column status ('new'|'pending'|'done')
-    // or 'over-{taskId}' when dropped on top of another card
-    let newStatus: TaskStatus
-    if (TASK_COLUMNS.includes(overId as TaskStatus)) {
-      newStatus = overId as TaskStatus
-    } else if (overId.startsWith('over-')) {
-      const overTaskId = overId.slice(5)
-      const overTask = tasks.find(t => t.id === overTaskId)
-      if (!overTask) return
-      newStatus = getTaskColumnStatus(overTask)
-    } else {
-      return
-    }
+    const newStatus = resolveDropStatus(over.id as string, tasks)
+    if (!newStatus) return
 
     const task = tasks.find(t => t.id === taskId)
     if (!task || getTaskColumnStatus(task) === newStatus) return

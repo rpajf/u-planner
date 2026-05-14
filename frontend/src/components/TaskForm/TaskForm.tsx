@@ -31,6 +31,7 @@ import {
 import { useTasks } from "@/providers/TaskProvider"
 import { type Task } from "@/api/tasks"
 import { cn } from "@/lib/utils"
+import { toDateInputValue } from "@/lib/date"
 import { toast } from "sonner"
 import { FormSection } from "./FormSection"
 
@@ -52,10 +53,6 @@ const taskSchema = z.object({
 
 type TaskFormValues = z.infer<typeof taskSchema>
 
-const toDateInputValue = (val: string | null | undefined): string => {
-  if (!val) return ""
-  return val.slice(0, 10)
-}
 
 interface TaskFormProps {
   userId: string
