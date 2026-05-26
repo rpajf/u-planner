@@ -89,7 +89,7 @@ export const TaskCard = ({ task }: { task: Task }) => {
             {priority.label}
           </Badge>
           <Badge variant="outline" className={cn('text-xs', status.className)}>
-            <StatusIcon size={12} stroke={1.75} />
+            <usIcon size={12} stroke={1.75} />
             {status.label}
           </Badge>
         </div>

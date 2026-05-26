@@ -1,10 +1,15 @@
 import { createRoute } from '@tanstack/react-router'
 import { Calendar } from '@/components/Calendar'
+import {CalendarPag} from '@/pages'
+import { } from 'date-fns'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { dashboardRoute } from '../_dashboard'
+import { useTasks } from '@/hooks/useTasks'
 
 
 export const CalendarPage = () => {
+    const { tasks } = useTasks()
+    console.log('tasks', tasks);
   return (
     <section className="w-full max-w-6xl space-y-4">
       <PageHeader

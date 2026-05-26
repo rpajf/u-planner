@@ -1,5 +1,5 @@
 import { createRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { dashboardRoute } from '../_dashboard'
 import { useTasks } from '@/hooks/useTasks'
 import { type Task, type TaskStatus } from '@/api/tasks'
@@ -31,6 +31,7 @@ import {
   IconTargetArrow,
   IconX,
 } from '@tabler/icons-react'
+import { toast } from 'sonner'
 import {
   type TaskStatusFilter,
   useTaskFilters,
@@ -62,6 +63,29 @@ const statusConfig: Record<TaskStatus, { label: string; icon: React.ElementType;
     className: 'text-emerald-600',
     columnClassName: 'border-t-emerald-500',
   },
+}
+
+const monthFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+})
+
+const getTaskMonthValue = (value?: string | null) => {
+  if (!value) return null
+
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+
+  return `${year}-${month}`
+}
+
+const formatMonthLabel = (value: string) => {
+  const [year, month] = value.split('-').map(Number)
+
+  return monthFormatter.format(new Date(year, month - 1, 1))
 }
 
 
@@ -134,6 +158,21 @@ const PlannerMetric = ({
 const TasksPage = () => {
   const { tasks, isLoading, error, updateTask } = useTasks()
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null)
+  const monthOptions = useMemo(() => {
+    const months = new Set<string>()
+
+    for (const task of tasks) {
+      const month = getTaskMonthValue(task.dueDate)
+      if (month) months.add(month)
+    }
+
+    return Array.from(months)
+      .sort()
+      .map((value) => ({
+        value,
+        label: formatMonthLabel(value),
+      }))
+  }, [tasks])
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
@@ -157,6 +196,7 @@ const TasksPage = () => {
     const task = tasks.find(t => t.id === taskId)
     if (!task || getTaskColumnStatus(task) === newStatus) return
     updateTask(taskId, { status: newStatus })
+    toast.success(`"${task.title}" moved to ${statusConfig[newStatus].label}`)
   }
 
   const {
@@ -165,6 +205,7 @@ const TasksPage = () => {
     hasActiveFilters,
     handleSetSearch,
     handleSetStatus,
+    handleSetMonth,
     resetFilters,
   } = useTaskFilters(tasks, getTaskColumnStatus)
   const openTasks = filteredTasks.filter((task) => task.status !== 'done')
@@ -227,6 +268,23 @@ const TasksPage = () => {
               {TASK_COLUMNS.map((status) => (
                 <SelectItem key={status} value={status}>
                   {statusConfig[status].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select
+            value={state.month || 'all'}
+            onValueChange={(value) => handleSetMonth(value === 'all' ? '' : value)}
+          >
+            <SelectTrigger className="w-full sm:w-44" aria-label="Filter by due month">
+              <SelectValue placeholder="Due month" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All months</SelectItem>
+              {monthOptions.map((month) => (
+                <SelectItem key={month.value} value={month.value}>
+                  {month.label}
                 </SelectItem>
               ))}
             </SelectContent>
